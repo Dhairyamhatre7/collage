@@ -1,11 +1,18 @@
+import { useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, CalendarDays, Users, Zap, Star, Sparkles, MapPin, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
+import { useEventsStore } from '../store/eventsStore';
 
 export default function LandingPage() {
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '50%']);
+  const { events, fetchEvents, isLoading } = useEventsStore();
+
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
   
   return (
     <div className="flex flex-col min-h-screen relative bg-background overflow-hidden">
@@ -133,31 +140,23 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Mock Event Cards */}
-            <EventCard 
-              title="Annual Tech Hackathon 2026"
-              category="Technology"
-              date="Oct 15, 2026"
-              location="Main Auditorium"
-              image="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=2070&auto=format&fit=crop"
-              delay={0}
-            />
-            <EventCard 
-              title="Cultural Fest: Euphoria"
-              category="Cultural"
-              date="Oct 22, 2026"
-              location="College Ground"
-              image="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1974&auto=format&fit=crop"
-              delay={0.1}
-            />
-            <EventCard 
-              title="Startup Pitch Deck"
-              category="Business"
-              date="Nov 05, 2026"
-              location="Seminar Hall A"
-              image="https://images.unsplash.com/photo-1559136555-9303baea8ebd?q=80&w=2070&auto=format&fit=crop"
-              delay={0.2}
-            />
+            {isLoading ? (
+              <div className="col-span-full text-center py-10 text-textMuted">Loading events...</div>
+            ) : events.length > 0 ? (
+              events.slice(0, 3).map((event, index) => (
+                <EventCard 
+                  key={event.id}
+                  title={event.title}
+                  category="Event"
+                  date={new Date(event.date).toLocaleDateString()}
+                  location={event.location}
+                  image="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=2070&auto=format&fit=crop"
+                  delay={index * 0.1}
+                />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-10 text-textMuted">No events found.</div>
+            )}
           </div>
           
           <div className="mt-8 text-center md:hidden">

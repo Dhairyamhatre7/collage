@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Lock, LogIn, ArrowRight } from 'lucide-react';
+import { Mail, Lock, LogIn, ArrowRight, AlertCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const { login, isLoading, error } = useAuthStore();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement actual login logic via API
-    console.log('Login attempt', { email, password });
-    navigate('/events');
+    try {
+      await login(email, password);
+      navigate('/events');
+    } catch (err) {
+      // Error is handled in the store and exposed via 'error' state
+    }
   };
 
   return (
@@ -33,6 +38,12 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
+            {error && (
+              <div className="p-3 rounded-lg bg-red-500/20 border border-red-500/50 flex items-start gap-2">
+                <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+                <p className="text-sm text-red-200">{error}</p>
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium text-textMuted mb-1" htmlFor="email">Email</label>
               <div className="relative">
@@ -74,10 +85,11 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primaryHover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:ring-offset-background transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              disabled={isLoading}
+              className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primaryHover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:ring-offset-background transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <LogIn className="h-4 w-4 mr-2" />
-              Sign In
+              <LogIn className={`h-4 w-4 mr-2 ${isLoading ? 'animate-pulse' : ''}`} />
+              {isLoading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
 
